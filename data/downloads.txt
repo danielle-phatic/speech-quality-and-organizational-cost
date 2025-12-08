@@ -1,0 +1,244 @@
+# Speech Quality Analysis - Dataset Download Instructions
+
+This file contains information about all datasets used in this project.
+
+## Quick Start
+
+For automated download of available datasets:
+```bash
+python scripts/run_full_pipeline.py --max-files 50 --skip-degradation --skip-features --skip-training --skip-business
+```
+
+## Datasets Overview
+
+### 1. LJ Speech Dataset (AUTOMATED DOWNLOAD)
+
+**Description:** Single-speaker, high-quality English speech dataset
+**Use Case:** Clean reference audio for degradation experiments
+**Size:** ~2.6 GB
+**Samples:** 13,100 audio clips
+**Duration:** ~24 hours
+**License:** Public Domain
+
+**Download:**
+- Automated download available
+- URL: https://data.keithito.com/data/speech/LJSpeech-1.1.tar.bz2
+- Extraction: Automatic
+- Local path: `data/raw/ljspeech/`
+
+**Citation:**
+```
+Keith Ito. The LJ Speech Dataset. https://keithito.com/LJ-Speech-Dataset/, 2017.
+```
+
+---
+
+### 2. NISQA Corpus (MANUAL DOWNLOAD REQUIRED)
+
+**Description:** Speech quality dataset with MOS ratings for super-wideband speech
+**Use Case:** Ground truth MOS scores for model training and validation
+**Size:** ~5 GB (all subsets)
+**Samples:** ~14,000 audio clips with ratings
+**License:** MIT
+**MOS Range:** 1.0 to 5.0 (ITU-T P.800 standard)
+
+**Download Instructions:**
+
+1. Visit the NISQA GitHub repository:
+   https://github.com/gabrielmittag/NISQA
+
+2. Go to the Wiki page:
+   https://github.com/gabrielmittag/NISQA/wiki/NISQA-Corpus
+
+3. Download the zip file and get the following datasets:
+   - NISQA_TRAIN_SIM: Simulated degradations for training
+   - NISQA_TRAIN_LIVE: Live degradations for training
+   - NISQA_TEST_FOR: Forensics test set
+   - NISQA_TEST_LIVETALK: VoIP quality test set
+
+4. Extract each of the above datasets to: `data/raw/nisqa/`
+
+5. Expected directory structure:
+   ```
+   data/raw/nisqa/
+   └── NISQA_CORPUS/
+       ├── NISQA_TRAIN_SIM/
+       │   ├── deg/              # Degraded audio files
+       │   └── NISQA_TRAIN_SIM_file.csv
+       ├── NISQA_TRAIN_LIVE/
+       │   ├── deg/
+       │   └── NISQA_TRAIN_LIVE_file.csv
+       ├── NISQA_TEST_FOR/
+       │   ├── deg/
+       │   └── NISQA_TEST_FOR_file.csv
+       └── NISQA_TEST_LIVETALK/
+           ├── deg/
+           └── NISQA_TEST_LIVETALK_file.csv
+   ```
+
+6. Each CSV file contains:
+   - `filename_deg`: Path to degraded audio file
+   - `mos`: Mean Opinion Score (1-5)
+   - `noi`: Noisiness score
+   - `dis`: Discontinuity score
+   - `col`: Coloration score
+   - `loud`: Loudness score
+
+**Citation:**
+```
+Gabriel Mittag, Babak Naderi, Assmaa Chehadi, Sebastian Möller.
+"NISQA: A Deep CNN-Self-Attention Model for Multidimensional Speech Quality Prediction with Crowdsourced Datasets."
+Interspeech 2021.
+```
+
+---
+
+### 3. VoiceMOS Challenge 2022 Dataset (MANUAL DOWNLOAD REQUIRED)
+
+**Description:** Voice conversion and TTS quality assessment dataset
+**Use Case:** Additional MOS ratings for validation, diverse synthesis degradations
+**Size:** ~2 GB
+**Samples:** ~5,000 audio clips with ratings
+**License:** CC BY 4.0
+**Sample Rate:** 24 kHz
+**MOS Range:** 1.0 to 5.0
+
+**Download Instructions:**
+
+1. Visit the VoiceMOS Challenge 2022 public data release records:
+   https://zenodo.org/records/6572573
+
+2. Follow the data download instructions
+
+3. Download both main and OOD (out-of-distribution) datasets
+
+4. Extract to: `data/raw/voicemos/`
+
+5. Directory structure:
+
+```
+data/raw/voicemos
+├── main
+│   ├── 01_get.py
+│   ├── 02_gather.py
+│   ├── 03_preprocess.py
+│   ├── DATA
+│   │   ├── mydata_system.csv
+│   │   ├── sets
+│   │   │   ├── DEVSET
+│   │   │   ├── TESTSET
+│   │   │   ├── TRAINSET
+│   │   │   ├── test_mos_list.txt
+│   │   │   ├── train_mos_list.txt
+│   │   │   └── val_mos_list.txt
+│   │   └── wav  # Where audio files are stored
+│   ├── INFO_BLIZZARD.txt
+│   ├── INFO_ESPNETTTS.txt
+│   ├── LICENSE.txt
+│   ├── LICENSE_VCC2016.txt
+│   ├── LICENSE_VCC2018.txt
+│   ├── LICENSE_VCC2020.txt
+│   ├── README.txt
+│   ├── gather.scp
+│   ├── install_sv56.sh
+│   ├── secret_sys_mappings.txt
+│   ├── secret_utt_mappings.txt
+│   └── sv56scripts
+│       ├── 03_scale.py
+│       ├── batch_normRMSE.sh
+│       └── sub_normRMSE.sh
+└── ood
+    ├── 01_get.py
+    ├── 02_gather.py
+    ├── 03_preprocess.py
+    ├── DATA
+    │   ├── mydata_system.csv
+    │   ├── sets
+    │   │   ├── DEVSET
+    │   │   ├── TESTSET
+    │   │   ├── TRAINSET
+    │   │   ├── UNLABELEDSET
+    │   │   ├── test_mos_list.txt
+    │   │   ├── train_mos_list.txt
+    │   │   ├── unlabeled_mos_list.txt
+    │   │   ├── unlabeled_mos_list_LABELS.txt
+    │   │   └── val_mos_list.txt
+    │   └── wav
+    ├── LICENSE.txt
+    ├── README.txt
+    ├── gather.scp
+    ├── install_sv56.sh
+    ├── secret_sys_mappings.txt
+    ├── secret_utt_mappings.txt
+    └── sv56scripts
+        ├── 03_scale.py
+        ├── batch_normRMSE.sh
+        └── sub_normRMSE.sh
+```
+
+
+**Citation:**
+```
+Erica Cooper, Wen-Chin Huang, Yu Tsao, Hsin-Min Wang, Tomoki Toda, Junichi Yamagishi.
+"The VoiceMOS Challenge 2022."
+Interspeech 2022.
+```
+
+---
+
+## Verification
+
+After downloading, verify your datasets:
+
+```bash
+# Validate all datasets
+python scripts/run_full_pipeline.py --skip-download --skip-cleaning --skip-degradation --skip-features --skip-training --skip-business
+
+# Validate specific dataset
+python scripts/run_full_pipeline.py --validate-dataset ljspeech --skip-download --skip-cleaning --skip-degradation
+python scripts/run_full_pipeline.py --validate-dataset nisqa --skip-download --skip-cleaning --skip-degradation
+```
+
+---
+
+## Storage Requirements
+
+| Dataset        | Size    | Required? |
+|---------------|---------|-----------|
+| LJSpeech      | 2.6 GB  | Yes       |
+| NISQA         | 5.0 GB  | Yes       |
+| VoiceMOS      | 2.0 GB  | No        |
+| **Total Min** | **9.6 GB** | -      |
+
+Plus additional storage for:
+- Processed audio: ~3 GB
+- Degraded audio: ~5-10 GB (depending on combinations)
+- Features database: ~500 MB
+- **Total Project**: ~20-30 GB
+
+---
+
+## Data Processing Pipeline
+
+All steps are handled by `scripts/run_full_pipeline.py`:
+
+1. **Validation** (`--skip-validation` to skip)
+   - Check sample rates, channels, corruption
+   - Generate validation report
+
+2. **Cleaning** (`--skip-cleaning` to skip)
+   - Resample to 16 kHz
+   - Convert to mono
+   - Normalize amplitude
+
+3. **Degradation** (`--skip-degradation` to skip)
+   - Apply codec compression
+   - Bandwidth limiting
+   - Noise addition
+   - Network impairments
+
+4. **Feature Extraction** (`--skip-features` to skip)
+   - Acoustic features (librosa)
+   - Prosodic features (Parselmouth)
+   - Perceptual features
+   - Store in DuckDB

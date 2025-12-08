@@ -1,0 +1,261 @@
+# Business impact metrics configuration
+# All assumptions documented with research references where available
+
+business_metrics:
+  # Communication effectiveness metrics
+  communication:
+    clarity_index:
+      description: "Communication Clarity Index (CCI) - composite score 0-100"
+      components:
+        mos_score:
+          weight: 0.4
+          transform: "linear_scale"  # 1-5 → 0-100
+
+        estimated_wer:
+          weight: 0.3
+          transform: "inverse_scale"  # Lower WER = higher score
+          reference: "Chen et al. (2018) - MOS to WER correlation"
+
+        cognitive_load:
+          weight: 0.3
+          transform: "inverse_scale"
+          reference: "Sweller (1988) - Cognitive Load Theory"
+
+      interpretation:
+        90_100: "Excellent - Near perfect communication"
+        80_89: "Good - Minor comprehension issues"
+        70_79: "Fair - Noticeable effort required"
+        60_69: "Poor - Significant misunderstandings"
+        0_59: "Very Poor - Communication breakdown"
+
+    comprehension_rate:
+      description: "Estimated percentage of information correctly understood"
+      formula: "base_rate * mos_factor * noise_factor"
+      base_rate: 0.95  # Baseline for perfect audio
+
+      mos_factor:
+        # Research-based mapping of MOS to comprehension
+        mos_5: 1.00
+        mos_4: 0.95
+        mos_3: 0.85
+        mos_2: 0.65
+        mos_1: 0.40
+        reference: "ITU-T P.863 studies, Möller (2000)"
+
+      noise_factor:
+        # SNR impact on comprehension
+        snr_30db: 1.00
+        snr_20db: 0.98
+        snr_15db: 0.95
+        snr_10db: 0.85
+        snr_5db: 0.70
+        reference: "Hygge et al. (2003) - Noise and comprehension"
+
+    misunderstanding_probability:
+      description: "Probability of miscommunication events"
+      base_factors:
+        mos_contribution: 0.5
+        bandwidth_contribution: 0.3
+        noise_contribution: 0.2
+
+      thresholds:
+        low_risk: 0.10    # MOS > 4.0
+        medium_risk: 0.25 # MOS 3.0-4.0
+        high_risk: 0.50   # MOS 2.0-3.0
+        critical_risk: 0.75 # MOS < 2.0
+
+  # Productivity impact metrics
+  productivity:
+    meeting_effectiveness:
+      description: "Percentage of meeting time that is productive"
+      formula: "base_effectiveness * audio_quality_factor * fatigue_factor"
+      base_effectiveness: 0.85  # Even perfect meetings have some inefficiency
+
+      audio_quality_factor:
+        # MOS impact on meeting productivity
+        mos_5: 1.00
+        mos_4: 0.95
+        mos_3: 0.80   # 20% productivity loss
+        mos_2: 0.60   # 40% productivity loss
+        mos_1: 0.40   # 60% productivity loss
+        reference: "Microsoft Work Trend Index (2021)"
+
+      fatigue_factor:
+        # Listening effort increases over time
+        duration_30min: 1.00
+        duration_60min: 0.95
+        duration_90min: 0.85
+        reference: "Pichora-Fuller et al. (2016) - Listening effort"
+
+    rework_probability:
+      description: "Probability that work needs to be redone due to miscommunication"
+      base_rate: 0.15  # Industry average rework rate
+      multiplier_by_cci:
+        cci_90_100: 1.0   # No increase
+        cci_80_89: 1.2
+        cci_70_79: 1.5
+        cci_60_69: 2.0
+        cci_0_59: 3.0
+      reference: "PMI (2018) - Cost of poor communication"
+
+    clarification_time:
+      description: "Expected time spent clarifying per hour of communication"
+      base_time_minutes: 2  # Even in perfect audio
+
+      additional_time_by_mos:
+        mos_5: 0
+        mos_4: 3
+        mos_3: 8
+        mos_2: 15
+        mos_1: 25
+
+      factors:
+        repetitions: 0.4  # Time asking to repeat
+        confirmations: 0.3  # Time confirming understanding
+        corrections: 0.3  # Time correcting mistakes
+
+  # Cost estimates
+  costs:
+    hourly_rates:
+      # Configurable by organization
+      individual_contributor:
+        base: 50  # USD per hour (fully loaded)
+        range: [35, 100]
+
+      manager:
+        base: 80
+        range: [60, 150]
+
+      senior_leader:
+        base: 150
+        range: [100, 300]
+
+      default: 65  # Blended average
+
+    productivity_loss:
+      description: "Cost of reduced productivity per hour"
+      formula: "hourly_rate * (1 - meeting_effectiveness)"
+
+    rework_cost:
+      description: "Cost of rework due to miscommunication"
+      average_rework_hours: 4  # Hours to redo poorly communicated work
+      formula: "rework_probability * average_rework_hours * hourly_rate"
+      reference: "PMI (2018) - $75M per $1B revenue lost to poor communication"
+
+    annual_per_employee:
+      description: "Annual cost impact per employee"
+      assumptions:
+        meeting_hours_per_week: 12  # Average knowledge worker
+        remote_meeting_percentage: 0.70  # 70% of meetings are remote
+        working_weeks_per_year: 48
+
+      formula: |
+        weekly_remote_hours = meeting_hours_per_week * remote_meeting_percentage
+        annual_hours = weekly_remote_hours * working_weeks_per_year
+        hourly_cost = productivity_loss + rework_cost + clarification_overhead
+        total_annual = annual_hours * hourly_cost
+
+  # Employee experience metrics
+  employee_experience:
+    cognitive_load_index:
+      description: "Mental effort required to understand speech (0-100)"
+      base_load: 20  # Normal conversation baseline
+
+      additional_load:
+        mos_5: 0
+        mos_4: 10
+        mos_3: 30
+        mos_2: 50
+        mos_1: 70
+
+      impact_thresholds:
+        low: 30      # Minimal extra effort
+        moderate: 50 # Noticeable fatigue
+        high: 70     # Significant strain
+        extreme: 85  # Exhausting
+
+      reference: "Pichora-Fuller et al. (2016), Peelle (2018)"
+
+    frustration_likelihood:
+      description: "Probability of user frustration (0-1)"
+      base_frustration: 0.05  # Even good tech causes some frustration
+
+      factors:
+        audio_quality: 0.5      # MOS-based
+        reliability: 0.3        # Packet loss, dropouts
+        predictability: 0.2     # Consistency of quality
+
+      consequences:
+        meeting_avoidance: "Users may avoid virtual meetings"
+        reduced_engagement: "Lower participation in discussions"
+        turnover_risk: "Long-term impact on retention"
+        reference: "Microsoft Work Trend Index (2021)"
+
+    preference_score:
+      description: "Preference for in-person vs remote (audio quality impact)"
+      perfect_audio_remote_preference: 0.70  # 70% prefer remote with perfect audio
+
+      degradation_by_mos:
+        mos_5: 0.00   # No impact
+        mos_4: -0.05  # Slight preference for in-person
+        mos_3: -0.15  # Moderate preference for in-person
+        mos_2: -0.30  # Strong preference for in-person
+        mos_1: -0.50  # Overwhelming preference for in-person
+
+# Scenario analysis
+scenarios:
+  baseline:
+    name: "Current State"
+    description: "Existing audio quality across organization"
+    mos_distribution:
+      excellent: 0.15  # MOS 4.5-5.0
+      good: 0.35       # MOS 4.0-4.5
+      fair: 0.30       # MOS 3.0-4.0
+      poor: 0.15       # MOS 2.0-3.0
+      bad: 0.05        # MOS 1.0-2.0
+
+  improved:
+    name: "Network Upgrade"
+    description: "Better bandwidth and QoS"
+    mos_improvement: 0.5  # Average improvement
+    cost_reduction_pct: 35
+
+  optimized:
+    name: "Enterprise Solution"
+    description: "Dedicated conferencing infrastructure"
+    mos_improvement: 1.0
+    cost_reduction_pct: 60
+
+# Sensitivity analysis
+sensitivity:
+  parameters:
+    - hourly_rate
+    - meeting_hours_per_week
+    - mos_improvement
+    - remote_meeting_percentage
+
+  ranges:
+    hourly_rate: [40, 100]
+    meeting_hours_per_week: [8, 20]
+    mos_improvement: [0.2, 1.5]
+    remote_meeting_percentage: [0.5, 0.9]
+
+# Reporting
+reporting:
+  metrics_to_include:
+    - communication_clarity_index
+    - meeting_effectiveness
+    - annual_cost_per_employee
+    - cognitive_load_index
+    - frustration_likelihood
+
+  aggregation_levels:
+    - individual_file
+    - degradation_type
+    - mos_bucket
+    - overall_average
+
+  export_formats:
+    - csv
+    - json
+    - html_dashboard

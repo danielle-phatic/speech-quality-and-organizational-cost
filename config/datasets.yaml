@@ -1,0 +1,79 @@
+# Dataset configuration for speech quality analysis
+# All datasets are publicly available for research purposes
+
+datasets:
+  ljspeech:
+    name: "LJ Speech Dataset"
+    description: "Single speaker, high-quality English speech dataset"
+    url: "https://data.keithito.com/data/speech/LJSpeech-1.1.tar.bz2"
+    version: "1.1"
+    license: "Public Domain"
+    sample_rate: 22050
+    channels: 1
+    total_duration_hours: 24
+    num_samples: 13100
+    file_format: "wav"
+    use_case: "Clean reference audio for degradation"
+    local_path: "data/raw/ljspeech"
+
+  common_voice:
+    name: "Mozilla Common Voice"
+    description: "Multi-speaker, multi-accent English speech"
+    url: "https://commonvoice.mozilla.org/en/datasets"
+    version: "11.0"
+    license: "CC0"
+    sample_rate: 48000
+    channels: 1
+    language: "en"
+    use_case: "Diverse speaker demographics for robustness"
+    local_path: "data/raw/common_voice"
+    download_note: "Requires manual download and account registration"
+    max_samples: 10000  # Limit for processing efficiency
+
+  nisqa:
+    name: "NISQA Corpus"
+    description: "Speech quality dataset with MOS ratings"
+    url: "https://github.com/gabrielmittag/NISQA/releases"
+    version: "1.0"
+    license: "MIT"
+    sample_rate: 48000
+    channels: 1
+    use_case: "Ground truth MOS scores for model training"
+    local_path: "data/raw/nisqa"
+    mos_range: [1.0, 5.0]
+    num_samples: 14000
+    degradation_types:
+      - "codec"
+      - "bandwidth"
+      - "noise"
+      - "packet_loss"
+
+  voicemos:
+    name: "VoiceMOS Challenge Dataset"
+    description: "Voice conversion and TTS quality assessment"
+    url: "https://github.com/voicemos/voicemos2022"
+    version: "2022"
+    license: "CC BY 4.0"
+    sample_rate: 24000
+    channels: 1
+    use_case: "Additional MOS ratings for validation"
+    local_path: "data/raw/voicemos"
+    mos_range: [1.0, 5.0]
+    num_samples: 5000
+
+# Processing settings
+processing:
+  target_sample_rate: 16000  # Standardize all audio to 16kHz
+  target_channels: 1  # Mono audio
+  audio_format: "wav"
+  bit_depth: 16
+
+  # Validation thresholds
+  min_duration_sec: 1.0
+  max_duration_sec: 30.0
+  max_silence_duration_sec: 2.0
+
+  # Batch processing
+  batch_size: 100
+  num_workers: 4
+  checkpoint_every: 500

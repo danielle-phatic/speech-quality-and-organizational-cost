@@ -1,0 +1,208 @@
+# Audio degradation parameters for realistic virtual meeting simulation
+# Based on ITU-T recommendations and real-world network conditions
+
+degradations:
+  # Codec compression degradations
+  codecs:
+    mp3_64k:
+      type: "mp3"
+      bitrate_kbps: 64
+      sample_rate: 16000
+      description: "Low-quality MP3 compression"
+      use_case: "Poor bandwidth conditions"
+
+    mp3_128k:
+      type: "mp3"
+      bitrate_kbps: 128
+      sample_rate: 16000
+      description: "Standard MP3 compression"
+      use_case: "Normal bandwidth conditions"
+
+    opus_16k:
+      type: "opus"
+      bitrate_kbps: 16
+      sample_rate: 16000
+      description: "Very low bitrate Opus (VoIP minimum)"
+      use_case: "Extreme bandwidth constraints"
+
+    opus_32k:
+      type: "opus"
+      bitrate_kbps: 32
+      sample_rate: 16000
+      description: "Standard VoIP Opus codec"
+      use_case: "Typical video conferencing"
+
+    opus_64k:
+      type: "opus"
+      bitrate_kbps: 64
+      sample_rate: 16000
+      description: "High-quality Opus codec"
+      use_case: "Good network conditions"
+
+    amr_nb:
+      type: "amr-nb"
+      bitrate_kbps: 12.2
+      sample_rate: 8000
+      description: "Narrowband AMR (GSM quality)"
+      use_case: "Phone call quality simulation"
+
+  # Bandwidth limiting (frequency filtering)
+  bandwidth:
+    telephone:
+      name: "PSTN Telephone"
+      low_cutoff_hz: 300
+      high_cutoff_hz: 3400
+      filter_order: 8
+      description: "Traditional telephone bandwidth"
+      reference: "ITU-T G.711"
+
+    voip_low:
+      name: "VoIP Narrowband"
+      low_cutoff_hz: 50
+      high_cutoff_hz: 7000
+      filter_order: 8
+      description: "Low-quality VoIP connection"
+      reference: "ITU-T G.729"
+
+    voip_medium:
+      name: "VoIP Wideband"
+      low_cutoff_hz: 50
+      high_cutoff_hz: 7000
+      filter_order: 8
+      description: "Standard video conferencing quality"
+      reference: "ITU-T G.722"
+
+    voip_high:
+      name: "VoIP Super-wideband"
+      low_cutoff_hz: 50
+      high_cutoff_hz: 7500
+      filter_order: 8
+      description: "High-quality video conferencing"
+      reference: "ITU-T G.722.1"
+
+  # Noise addition
+  noise:
+    white_5db:
+      type: "white"
+      snr_db: 5
+      description: "Very noisy environment"
+
+    white_10db:
+      type: "white"
+      snr_db: 10
+      description: "Noisy environment"
+
+    white_15db:
+      type: "white"
+      snr_db: 15
+      description: "Moderately noisy"
+
+    white_20db:
+      type: "white"
+      snr_db: 20
+      description: "Slightly noisy"
+
+    white_30db:
+      type: "white"
+      snr_db: 30
+      description: "Clean with minimal noise"
+
+    babble_10db:
+      type: "babble"
+      snr_db: 10
+      num_speakers: 6
+      description: "Background conversations (cafeteria)"
+
+    babble_15db:
+      type: "babble"
+      snr_db: 15
+      num_speakers: 4
+      description: "Background conversations (office)"
+
+    office_ambient:
+      type: "ambient"
+      snr_db: 20
+      noise_profile: "office"
+      description: "Keyboard, HVAC, general office noise"
+
+  # Network impairments
+  network:
+    packet_loss_1pct:
+      type: "packet_loss"
+      loss_rate: 0.01
+      packet_size_ms: 20
+      description: "Minimal packet loss"
+
+    packet_loss_3pct:
+      type: "packet_loss"
+      loss_rate: 0.03
+      packet_size_ms: 20
+      description: "Noticeable packet loss"
+
+    packet_loss_5pct:
+      type: "packet_loss"
+      loss_rate: 0.05
+      packet_size_ms: 20
+      description: "Significant packet loss"
+
+    packet_loss_10pct:
+      type: "packet_loss"
+      loss_rate: 0.10
+      packet_size_ms: 20
+      description: "Severe packet loss"
+
+    jitter_low:
+      type: "jitter"
+      jitter_ms: 10
+      buffer_ms: 50
+      description: "Low network jitter"
+
+    jitter_high:
+      type: "jitter"
+      jitter_ms: 50
+      buffer_ms: 100
+      description: "High network jitter"
+
+# Degradation pipeline settings
+pipeline:
+  # Combinations to generate
+  combinations:
+    basic:
+      # Single degradation types
+      - ["codec"]
+      - ["bandwidth"]
+      - ["noise"]
+      - ["network"]
+
+    realistic:
+      # Typical VoIP scenarios
+      - ["codec", "bandwidth"]
+      - ["codec", "noise"]
+      - ["codec", "network"]
+      - ["bandwidth", "noise"]
+
+    complex:
+      # Multi-factor degradation
+      - ["codec", "bandwidth", "noise"]
+      - ["codec", "bandwidth", "network"]
+      - ["codec", "noise", "network"]
+      - ["bandwidth", "noise", "network"]
+
+    complete:
+      # All factors combined
+      - ["codec", "bandwidth", "noise", "network"]
+
+  # Validation settings
+  validation:
+    generate_spectrograms: true
+    verify_bandwidth: true
+    bandwidth_tolerance_pct: 5.0
+    verify_snr: true
+    snr_tolerance_db: 2.0
+
+  # Output settings
+  output:
+    format: "wav"
+    bit_depth: 16
+    save_intermediate: false
+    compression_level: 0
